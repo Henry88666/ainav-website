@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AINav — AI工具导航 | 发现全球优质AI资源</title>
+  <meta name="description" content="AINav 汇集全球优质AI工具，为你提供一站式AI资源入口，涵盖聊天、图像生成、视频制作、代码辅助等全品类AI应用。" />
+  <style>
+    /* ── 变量 & 重置 ── */
+    :root {
+      --bg: #07080f;
+      --surface: #0e0f1a;
+      --card: #12142a;
+      --card-hover: #1a1c38;
+      --border: rgba(255,255,255,.06);
+      --border-bright: rgba(255,255,255,.12);
+      --primary: #7c6cfc;
+      --primary-light: rgba(124,108,252,.15);
+      --primary-glow: rgba(124,108,252,.35);
+      --accent: #ff6b9d;
+      --accent-light: rgba(255,107,157,.15);
+      --green: #00e5a0;
+      --green-light: rgba(0,229,160,.12);
+      --orange: #ff9a3c;
+      --text: #e8e9f3;
+      --text-muted: #6b6f8a;
+      --text-dim: #3d4060;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,.4);
+      --shadow-glow: 0 0 40px rgba(124,108,252,.15);
+      --transition: .25s cubic-bezier(.4,0,.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB',
+                   'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── 背景 ── */
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-orb-1 { width: 600px; height: 600px; background: rgba(124,108,252,.12); top: -200px; left: -150px; }
+    .bg-orb-2 { width: 500px; height: 500px; background: rgba(255,107,157,.08); bottom: -100px; right: -100px; }
+    .bg-orb-3 { width: 400px; height: 400px; background: rgba(0,229,160,.06); top: 50%; left: 60%; }
+
+    /* ── 顶部导航 ── */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(7,8,15,.8);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+
+    .logo-text {
+      font-size: 20px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 30%, var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo-text span { color: var(--accent); -webkit-text-fill-color: var(--accent); }
+
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      padding: 6px 14px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all var(--transition);
+    }
+
+    .nav-links a:hover { color: var(--text); background: rgba(255,255,255,.05); }
+    .nav-links a.active { color: var(--primary); background: var(--primary-light); }
+
+    .nav-search {
+      flex: 1;
+      max-width: 360px;
+      position: relative;
+    }
+
+    .nav-search input {
+      width: 100%;
+      padding: 9px 16px 9px 42px;
+      border: 1px solid var(--border-bright);
+      border-radius: 24px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+      transition: all var(--transition);
+    }
+
+    .nav-search input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .nav-search input::placeholder { color: var(--text-muted); }
+
+    .nav-search-icon {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .nav-actions { display: flex; gap: 10px; margin-left: auto; flex-shrink: 0; }
+
+    .btn-outline {
+      padding: 8px 18px;
+      border: 1px solid var(--border-bright);
+      border-radius: 24px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all var(--transition);
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    .btn-primary {
+      padding: 8px 18px;
+      background: var(--primary);
+      border: none;
+      border-radius: 24px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background: #6a5ce0;
+      box-shadow: 0 0 20px var(--primary-glow);
+      transform: translateY(-1px);
+    }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 80px 24px 60px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--primary-light);
+      border: 1px solid rgba(124,108,252,.25);
+      border-radius: 24px;
+      padding: 6px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 24px;
+      animation: fadeInDown .6s ease both;
+    }
+
+    .hero-badge .pulse {
+      width: 7px; height: 7px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -1.5px;
+      margin-bottom: 18px;
+      animation: fadeInUp .7s ease both;
+    }
+
+    .hero h1 .gradient {
+      background: linear-gradient(135deg, var(--primary), var(--accent), var(--orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 17px;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin: 0 auto 36px;
+      animation: fadeInUp .7s .1s ease both;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      animation: fadeInUp .7s .2s ease both;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 28px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--primary), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* ── 主内容 ── */
+    .main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ── 分类选项卡 ── */
+    .category-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 4px 0 20px;
+      position: sticky;
+      top: 64px;
+      background: var(--bg);
+      z-index: 50;
+      padding-top: 8px;
+    }
+
+    .category-tabs::-webkit-scrollbar { display: none; }
+
+    .cat-tab {
+      flex-shrink: 0;
+      padding: 7px 18px;
+      border-radius: 24px;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .cat-tab:hover { border-color: var(--primary); color: var(--primary); }
+
+    .cat-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 16px var(--primary-glow);
+    }
+
+    /* ── 工具网格 ── */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    /* ── 精选工具（大卡片）── */
+    .featured-card {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(124,108,252,.12), rgba(255,107,157,.08));
+      border: 1px solid rgba(124,108,252,.2);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      margin-bottom: 8px;
+      transition: all var(--transition);
+    }
+
+    .featured-card:hover {
+      border-color: rgba(124,108,252,.4);
+      box-shadow: var(--shadow-glow);
+      transform: translateY(-2px);
+    }
+
+    .featured-emoji {
+      font-size: 48px;
+      flex-shrink: 0;
+      width: 72px; height: 72px;
+      background: rgba(255,255,255,.05);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .featured-info { flex: 1; }
+
+    .featured-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .featured-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+
+    .featured-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.05);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .tag.primary { background: var(--primary-light); color: var(--primary); border-color: rgba(124,108,252,.2); }
+    .tag.green { background: var(--green-light); color: var(--green); border-color: rgba(0,229,160,.2); }
+    .tag.pink { background: var(--accent-light); color: var(--accent); border-color: rgba(255,107,157,.2); }
+
+    .featured-action { flex-shrink: 0; }
+
+    .featured-score {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .featured-score-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ── 工具卡片 ── */
+    .tool-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: all var(--transition);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      animation: fadeInUp .4s ease both;
+    }
+
+    .tool-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .tool-card:hover {
+      background: var(--card-hover);
+      border-color: var(--border-bright);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .tool-card:hover::before { opacity: 1; }
+
+    .tool-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .tool-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,.3);
+    }
+
+    .tool-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .tool-dev {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .tool-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tool-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tool-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+
+    .tool-score {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--orange);
+      flex-shrink: 0;
+    }
+
+    .tool-score svg { width: 12px; height: 12px; }
+
+    .tool-price {
+      font-size: 10.5px;
+      color: var(--green);
+      background: var(--green-light);
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+
+    /* ── 更多工具按钮 ── */
+    .load-more {
+      text-align: center;
+      padding: 40px 0 20px;
+    }
+
+    .load-more-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 32px;
+      border: 1.5px solid var(--border-bright);
+      border-radius: 24px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+
+    .load-more-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+
+    /* ── 底部 ── */
+    .footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 32px 24px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 12.5px;
+    }
+
+    .footer a { color: var(--primary); text-decoration: none; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(20,20,40,.92);
+      color: #fff;
+      padding: 10px 24px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .3s ease;
+      white-space: nowrap;
+      border: 1px solid var(--border-bright);
+      backdrop-filter: blur(12px);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── 动画 ── */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .5; transform: scale(1.5); }
+    }
+
+    /* ── 响应式 ── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-search { max-width: 200px; }
+      .hero { padding: 56px 16px 40px; }
+      .hero h1 { font-size: 32px; }
+      .hero-stats { gap: 24px; }
+      .featured-card { flex-direction: column; }
+      .featured-emoji { width: 56px; height: 56px; font-size: 36px; }
+      .main { padding: 0 12px 60px; }
+      .tools-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .nav-inner { gap: 12px; }
+      .logo-text { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 背景光效 -->
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+
+  <!-- 导航 -->
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <a href="#" class="logo">
+        <div class="logo-icon">🧭</div>
+        <span class="logo-text">AI<span>Nav</span></span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#" class="active">首页</a></li>
+        <li><a href="#">AI聊天</a></li>
+        <li><a href="#">图像生成</a></li>
+        <li><a href="#">代码工具</a></li>
+        <li><a href="#">效率工具</a></li>
+      </ul>
+      <div class="nav-search">
+        <span class="nav-search-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+               stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </span>
+        <input type="text" placeholder="搜索 AI 工具…" id="searchInput" oninput="filterTools()" />
+      </div>
+      <div class="nav-actions">
+        <button class="btn-outline" onclick="showToast('提交工具入口即将上线')">提交工具</button>
+        <button class="btn-primary" onclick="showToast('即将跳转到收藏页面')">我的收藏 ⭐</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">
+      <span class="pulse"></span>
+      收录 800+ 优质 AI 工具，每周更新
+    </div>
+    <h1>
+      发现全球最优质的<br/>
+      <span class="gradient">AI 工具资源</span>
+    </h1>
+    <p>一站式导航平台，覆盖聊天、图像、视频、代码、写作等全品类 AI 应用，助力提升工作效率</p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num" id="statTools">800+</div>
+        <div class="stat-label">收录工具</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">12</div>
+        <div class="stat-label">分类覆盖</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">50k+</div>
+        <div class="stat-label">用户收藏</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">98%</div>
+        <div class="stat-label">工具可用性</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主内容 -->
+  <main class="main">
+
+    <!-- 分类选项卡 -->
+    <div class="category-tabs" id="categoryTabs"></div>
+
+    <!-- 工具网格 -->
+    <div class="tools-grid" id="toolsGrid"></div>
+
+    <!-- 加载更多 -->
+    <div class="load-more">
+      <button class="load-more-btn" onclick="loadMore()">
+        加载更多工具
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+    </div>
+
+  </main>
+
+  <!-- 底部 -->
+  <footer class="footer">
+    <p>© 2026 AINav — 让 AI 工具触手可及 · <a href="#">关于我们</a> · <a href="#">提交工具</a> · <a href="#">免责声明</a></p>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ── 工具数据 ── */
+    const allTools = [
+      // ── 精选（featured）──
+      {
+        id: 1, featured: true,
+        icon: '🤖', iconBg: 'linear-gradient(135deg,#6366f1,#8b5cf6)',
+        name: 'Claude', dev: 'Anthropic',
+        desc: '全球最先进的 AI 助手之一，支持超长上下文、代码生成、多模态理解与工具调用。Claude 3.7 Sonnet 在复杂推理任务上表现卓越，是程序员和创作者的首选工具。',
+        tags: [{t:'AI 聊天',c:'primary'},{t:'官方认可',c:'green'},{t:'多模态',c:'pink'}],
+        score: 9.8, price: '订阅制'
+      },
+      // ── AI 聊天 ──
+      { id: 2, icon: '💬', iconBg: 'linear-gradient(135deg,#10b981,#059669)', name: 'ChatGPT', dev: 'OpenAI', cat: 'chat', desc: 'OpenAI 官方聊天产品，GPT-4o 支持图像、语音和多模态交互，插件生态丰富。', tags: [{t:'AI 聊天'},{t:'GPT-4'}], score: 9.6, price: '免费/Plus' },
+      { id: 3, icon: '🧠', iconBg: 'linear-gradient(135deg,#f59e0b,#d97706)', name: 'Gemini', dev: 'Google', cat: 'chat', desc: 'Google AI 助手，支持 200 万 token 超长上下文，可直接分析视频、PDF 文件。', tags: [{t:'AI 聊天'},{t:'长文本'}], score: 9.3, price: '免费/Pro' },
+      { id: 4, icon: '⚡', iconBg: 'linear-gradient(135deg,#ef4444,#dc2626)', name: 'Grok', dev: 'xAI', cat: 'chat', desc: '马斯克 xAI 出品，实时网络搜索 + 幽默风格，支持最新新闻和敏感话题讨论。', tags: [{t:'AI 聊天'},{t:'实时搜索'}], score: 8.8, price: '订阅制' },
+      { id: 5, icon: '🌐', iconBg: 'linear-gradient(135deg,#3b82f6,#2563eb)', name: 'Perplexity', dev: 'Perplexity AI', cat: 'chat', desc: 'AI 搜索引擎，结合实时网络为每个回答提供引用来源，学术研究必备工具。', tags: [{t:'AI 搜索'},{t:'学术'},{t:'引用'}], score: 9.2, price: '免费/Pro' },
+      { id: 6, icon: '🔮', iconBg: 'linear-gradient(135deg,#8b5cf6,#7c3aed)', name: 'Claude Code', dev: 'Anthropic', cat: 'chat', desc: 'Anthropic 官方 CLI 编程工具，支持文件编辑、终端命令、MCP 扩展和 Skills 系统。', tags: [{t:'编程辅助'},{t:'CLI'},{t:'MCP'}], score: 9.5, price: '订阅制' },
+      { id: 7, icon: '💡', iconBg: 'linear-gradient(135deg,#06b6d4,#0891b2)', name: 'Cursor', dev: 'Anthropic/Val', cat: 'chat', desc: 'AI 代码编辑器，内置 GPT-4o 和 Claude 3.5，智能补全、重构、问答一气呵成。', tags: [{t:'代码编辑器'},{t:'AI 编程'}], score: 9.4, price: '免费/Pro' },
+      { id: 8, icon: '🎯', iconBg: 'linear-gradient(135deg,#f97316,#ea580c)', name: 'Kimi', dev: '月之暗面', cat: 'chat', desc: '国产长文本 AI，支持 20 万汉字上下文，Kimi+ 智能体市场，适合中文用户。', tags: [{t:'AI 聊天'},{t:'国产'},{t:'长文本'}], score: 9.0, price: '免费' },
+      { id: 9, icon: '🚀', iconBg: 'linear-gradient(135deg,#ec4899,#db2777)', name: 'DeepSeek', dev: 'DeepSeek', cat: 'chat', desc: '国产开源大模型，DeepSeek-V3/R1 在编程和数学推理上达到世界领先水平。', tags: [{t:'AI 聊天'},{t:'开源'},{t:'推理'}], score: 9.1, price: '免费/API' },
+      { id: 10, icon: '🧩', iconBg: 'linear-gradient(135deg,#6366f1,#4f46e5)', name: 'Coze', dev: '字节跳动', cat: 'chat', desc: '扣子 AI 平台，支持零代码搭建 AI Bot 工作流，插件丰富，适合企业自动化。', tags: [{t:'AI Bot'},{t:'工作流'},{t:'国产'}], score: 8.7, price: '免费' },
+      // ── 图像生成 ──
+      { id: 11, icon: '🎨', iconBg: 'linear-gradient(135deg,#a855f7,#7e22ce)', name: 'Midjourney', dev: 'Midjourney', cat: 'image', desc: '全球最知名的 AI 图像生成工具，以艺术风格和超高画质著称，V6 版本支持文本生成视频。', tags: [{t:'图像生成'},{t:'艺术'},{t:'V6'}], score: 9.7, price: '订阅制' },
+      { id: 12, icon: '🖼️', iconBg: 'linear-gradient(135deg,#3b82f6,#1d4ed8)', name: 'DALL·E 3', dev: 'OpenAI', cat: 'image', desc: 'OpenAI 官方图像生成，GPT-4 理解能力加持，提示词理解精准，细节还原度高。', tags: [{t:'图像生成'},{t:'GPT-4'}], score: 9.4, price: 'Plus 会员' },
+      { id: 13, icon: '✨', iconBg: 'linear-gradient(135deg,#10b981,#059669)', name: 'Stable Diffusion', dev: 'Stability AI', cat: 'image', desc: '开源图像生成模型，支持本地部署和自定义模型，社区生态丰富，ControlNet 等插件众多。', tags: [{t:'图像生成'},{t:'开源'},{t:'本地'}], score: 9.2, price: '免费' },
+      { id: 14, icon: '🌅', iconBg: 'linear-gradient(135deg,#f59e0b,#d97706)', name: 'Ideogram', dev: 'Ideogram', cat: 'image', desc: 'AI 图像生成，专注文字渲染和海报设计，支持在图像中准确生成真实文字。', tags: [{t:'图像生成'},{t:'文字渲染'}], score: 8.9, price: '免费/Pro' },
+      { id: 15, icon: '🖌️', iconBg: 'linear-gradient(135deg,#ec4899,#be185d)', name: 'Leonardo.ai', dev: 'Leonardo AI', cat: 'image', desc: '游戏和创意资产 AI 生成平台，内置多个预训练模型，支持风格控制和精细调节。', tags: [{t:'图像生成'},{t:'游戏资产'}], score: 8.8, price: '免费/Pro' },
+      { id: 16, icon: '🎭', iconBg: 'linear-gradient(135deg,#14b8a6,#0d9488)', name: 'Flux', dev: 'Black Forest Labs', cat: 'image', desc: '新一代开源图像生成模型，Flux Pro 在细节真实度上超越 Midjourney V6，提示词遵循能力极强。', tags: [{t:'图像生成'},{t:'开源'},{t:'SOTA'}], score: 9.5, price: '免费/API' },
+      { id: 17, icon: '🌸', iconBg: 'linear-gradient(135deg,#f472b6,#db2777)', name: '即梦', dev: '字节跳动', cat: 'image', desc: '字节剪映旗下 AI 图像和视频生成工具，中文友好，操作简单，适合国内用户。', tags: [{t:'图像生成'},{t:'国产'},{t:'视频'}], score: 8.5, price: '免费' },
+      { id: 18, icon: '🖼️', iconBg: 'linear-gradient(135deg,#8b5cf6,#6d28d9)', name: '通义万相', dev: '阿里云', cat: 'image', desc: '阿里通义大模型家族图像生成工具，支持国风、水墨等多种风格，免费额度充足。', tags: [{t:'图像生成'},{t:'国产'},{t:'国风'}], score: 8.6, price: '免费额度' },
+      // ── 视频生成 ──
+      { id: 19, icon: '🎬', iconBg: 'linear-gradient(135deg,#ef4444,#b91c1c)', name: 'Sora', dev: 'OpenAI', cat: 'video', desc: 'OpenAI 官方视频生成模型，支持最长 20 秒高清视频，一句话生成电影级镜头。', tags: [{t:'视频生成'},{t:'官方'},{t:'高清'}], score: 9.6, price: 'Plus/Pro' },
+      { id: 20, icon: '📹', iconBg: 'linear-gradient(135deg,#f97316,#c2410c)', name: 'Runway', dev: 'Runway ML', cat: 'video', desc: 'AI 视频生成和编辑平台，Gen-3 模型支持电影级画质，运动笔刷和绿幕工具强大。', tags: [{t:'视频生成'},{t:'编辑'}], score: 9.3, price: '订阅制' },
+      { id: 21, icon: '🎥', iconBg: 'linear-gradient(135deg,#6366f1,#4338ca)', name: 'Pika', dev: 'Pika Labs', cat: 'video', desc: '轻量级 AI 视频生成，支持角色局部修改和风格迁移，操作直观，适合创作者。', tags: [{t:'视频生成'},{t:'轻量'}], score: 8.8, price: '免费/Pro' },
+      { id: 22, icon: '🎞️', iconBg: 'linear-gradient(135deg,#06b6d4,#0e7490)', name: 'HailuoAI', dev: 'MiniMax', cat: 'video', desc: '国产 AI 视频生成，支持镜头控制、角色一致性和多风格，限时免费使用。', tags: [{t:'视频生成'},{t:'国产'},{t:'免费'}], score: 8.6, price: '免费' },
+      // ── 代码工具 ──
+      { id: 23, icon: '🛠️', iconBg: 'linear-gradient(135deg,#10b981,#047857)', name: 'GitHub Copilot', dev: 'Microsoft', cat: 'code', desc: 'AI 代码补全工具，实时分析代码上下文，支持 90+ 编程语言，深度集成 VS Code。', tags: [{t:'代码补全'},{t:'IDE 插件'}], score: 9.5, price: '订阅制' },
+      { id: 24, icon: '🔧', iconBg: 'linear-gradient(135deg,#3b82f6,#1e40af)', name: 'Codeium', dev: 'Codeium', cat: 'code', desc: '免费 AI 代码补全工具，支持 70+ 语言，无限量使用，是 Copilot 的优秀免费替代。', tags: [{t:'代码补全'},{t:'免费'},{t:'开源'}], score: 9.0, price: '免费' },
+      { id: 25, icon: '⚡', iconBg: 'linear-gradient(135deg,#8b5cf6,#6d28d9)', name: 'Tabnine', dev: 'Tabnine', cat: 'code', desc: 'AI 代码补全，支持本地私有模型训练，数据不离开企业，安全合规首选。', tags: [{t:'代码补全'},{t:'企业'},{t:'私有化'}], score: 8.7, price: '免费/Pro' },
+      { id: 26, icon: '🧪', iconBg: 'linear-gradient(135deg,#ef4444,#991b1b)', name: 'Cursor', dev: 'Anthropic/Val', cat: 'code', desc: 'AI 代码编辑器，智能编辑、重构和多文件修改，内置 GPT-4o 和 Claude 3.5 Sonnet。', tags: [{t:'代码编辑'},{t:'AI IDE'}], score: 9.4, price: '免费/Pro' },
+      { id: 27, icon: '🔍', iconBg: 'linear-gradient(135deg,#f59e0b,#b45309)', name: 'CodeRabbit', dev: 'CodeRabbit', cat: 'code', desc: 'AI 代码审查工具，自动生成 Review 意见、修复建议和 Changelog，支持 PR 自动化。', tags: [{t:'代码审查'},{t:'PR'}], score: 8.9, price: '免费' },
+      { id: 28, icon: '🦊', iconBg: 'linear-gradient(135deg,#f97316,#c2410c)', name: 'Windsurf', dev: 'Codeium', cat: 'code', desc: '下一代 AI 代码编辑器，"Flow" 模式让 AI 主动理解项目上下文，全流程协作编程。', tags: [{t:'代码编辑'},{t:'AI IDE'},{t:'Flow'}], score: 9.1, price: '订阅制' },
+      // ── 写作工具 ──
+      { id: 29, icon: '✍️', iconBg: 'linear-gradient(135deg,#14b8a6,#0f766e)', name: 'Notion AI', dev: 'Notion', cat: 'write', desc: 'Notion 官方 AI 助手，在笔记内直接调用 AI 润色、总结、翻译和头脑风暴。', tags: [{t:'写作助手'},{t:'笔记'},{t:'润色'}], score: 9.1, price: 'Plus 会员' },
+      { id: 30, icon: '📝', iconBg: 'linear-gradient(135deg,#6366f1,#4f46e5)', name: '秘塔写作猫', dev: '秘塔科技', cat: 'write', desc: '国产 AI 写作工具，专注中文错别字检查、语法优化和文章润色，学生和媒体人必备。', tags: [{t:'写作助手'},{t:'国产'},{t:'纠错'}], score: 8.8, price: '免费/Pro' },
+      { id: 31, icon: '💎', iconBg: 'linear-gradient(135deg,#a855f7,#7e22ce)', name: 'Jasper', dev: 'Jasper', cat: 'write', desc: '企业级 AI 营销文案工具，支持 50+ 模板，覆盖博客、社交媒体、广告全场景。', tags: [{t:'营销文案'},{t:'企业'}], score: 9.0, price: '订阅制' },
+      { id: 32, icon: '🪶', iconBg: 'linear-gradient(135deg,#ec4899,#be185d)', name: '讯飞写作', dev: '科大讯飞', cat: 'write', desc: '科大讯飞旗下 AI 写作平台，语音输入 + AI 润色，支持会议纪要和新闻稿生成。', tags: [{t:'写作助手'},{t:'语音'},{t:'国产'}], score: 8.6, price: '免费/Pro' },
+      // ── 设计工具 ──
+      { id: 33, icon: '🎨', iconBg: 'linear-gradient(135deg,#06b6d4,#0891b2)', name: 'Canva AI', dev: 'Canva', cat: 'design', desc: 'Canva AI 全家桶：文字转图片、AI 生成演示文稿、智能抠图，一站式设计平台。', tags: [{t:'设计'},{t:'海报'},{t:'PPT'}], score: 9.2, price: '免费/Pro' },
+      { id: 34, icon: '🖼️', iconBg: 'linear-gradient(135deg,#3b82f6,#1d4ed8)', name: 'Figma AI', dev: 'Figma', cat: 'design', desc: 'Figma AI 原型设计助手，AI 生成 UI 布局、自动命名图层、快速生成设计系统。', tags: [{t:'UI 设计'},{t:'原型'}], score: 9.3, price: '免费/Pro' },
+      // ── 效率工具 ──
+      { id: 35, icon: '📊', iconBg: 'linear-gradient(135deg,#10b981,#059669)', name: 'Notion', dev: 'Notion', cat: 'productivity', desc: '全球最热门的笔记和知识管理工具，块编辑器 + 数据库 + AI，原生支持协作。', tags: [{t:'笔记'},{t:'知识库'},{t:'协作'}], score: 9.5, price: '免费/Plus' },
+      { id: 36, icon: '📅', iconBg: 'linear-gradient(135deg,#8b5cf6,#6d28d9)', name: 'Motion', dev: 'Motion', cat: 'productivity', desc: 'AI 日程规划工具，自动排程任务和会议，根据优先级动态调整日程规划。', tags: [{t:'日程管理'},{t:'AI 排程'}], score: 8.9, price: '订阅制' },
+      { id: 37, icon: '🤖', iconBg: 'linear-gradient(135deg,#f97316,#ea580c)', name: 'Zapier AI', dev: 'Zapier', cat: 'productivity', desc: 'AI 自动化平台，连接 6000+ 应用，零代码创建自动化工作流，效率提升神器。', tags: [{t:'自动化'},{t:'工作流'},{t:'集成'}], score: 9.1, price: '订阅制' },
+      { id: 38, icon: '🗂️', iconBg: 'linear-gradient(135deg,#14b8a6,#0d9488)', name: 'Readwise Reader', dev: 'Readwise', cat: 'productivity', desc: 'AI 阅读管理工具，支持同步文章、PDF、推文，AI 提炼要点并定期复习记忆。', tags: [{t:'阅读'},{t:'记忆'},{t:'PDF'}], score: 8.8, price: '订阅制' },
+      // ── 音频工具 ──
+      { id: 39, icon: '🎙️', iconBg: 'linear-gradient(135deg,#ec4899,#db2777)', name: 'ElevenLabs', dev: 'ElevenLabs', cat: 'audio', desc: 'AI 语音合成，支持 120+ 语言，克隆声音，逼真度极高，可用于配音和语音助手。', tags: [{t:'语音合成'},{t:'配音'},{t:'多语言'}], score: 9.6, price: '免费/API' },
+      { id: 40, icon: '🎵', iconBg: 'linear-gradient(135deg,#ef4444,#dc2626)', name: 'Suno', dev: 'Suno AI', cat: 'audio', desc: 'AI 音乐生成，输入文字描述即可生成完整歌曲，含词曲唱，支持多风格和自定义歌词。', tags: [{t:'音乐生成'},{t:'AI 作曲'}], score: 9.4, price: '免费/Pro' },
+      { id: 41, icon: '✂️', iconBg: 'linear-gradient(135deg,#f59e0b,#d97706)', name: '剪映', dev: '字节跳动', cat: 'audio', desc: '国产 AI 视频剪辑工具，语音转字幕、AI 剪辑、自动配音，傻瓜式操作上手快。', tags: [{t:'视频剪辑'},{t:'国产'},{t:'字幕'}], score: 8.7, price: '免费' },
+      // ── 研究学习 ──
+      { id: 42, icon: '📚', iconBg: 'linear-gradient(135deg,#3b82f6,#2563eb)', name: 'Consensus', dev: 'Consensus', cat: 'research', desc: 'AI 学术搜索引擎，汇总论文结论和科学共识，帮助快速判断研究结论可信度。', tags: [{t:'学术搜索'},{t:'论文'}], score: 9.2, price: '免费/Pro' },
+      { id: 43, icon: '🔬', iconBg: 'linear-gradient(135deg,#a855f7,#7e22ce)', name: 'Elicit', dev: 'Ought', cat: 'research', desc: 'AI 论文研究助手，自动总结摘要、提取关键数据、发现相关文献，科研人员必备。', tags: [{t:'论文助手'},{t:'科研'}], score: 9.0, price: '免费/Pro' },
+      { id: 44, icon: '🧠', iconBg: 'linear-gradient(135deg,#10b981,#047857)', name: 'Kimi', dev: '月之暗面', cat: 'research', desc: '国产长文本分析 AI，20 万字上下文支持 PDF、网页和长文档深度理解与问答。', tags: [{t:'文档分析'},{t:'国产'},{t:'长文本'}], score: 9.1, price: '免费' },
+      { id: 45, icon: '📖', iconBg: 'linear-gradient(135deg,#14b8a6,#0d9488)', name: '通义千问', dev: '阿里云', cat: 'research', desc: '阿里通义大模型，支持文档解析、多模态理解和联网搜索，开源模型免费本地部署。', tags: [{t:'文档分析'},{t:'国产'},{t:'开源'}], score: 8.9, price: '免费/API' },
+    ];
+
+    const categories = [
+      { id: 'all', label: '全部工具' },
+      { id: 'chat', label: 'AI 聊天' },
+      { id: 'image', label: '图像生成' },
+      { id: 'video', label: '视频生成' },
+      { id: 'code', label: '代码工具' },
+      { id: 'write', label: '写作助手' },
+      { id: 'design', label: '设计工具' },
+      { id: 'productivity', label: '效率工具' },
+      { id: 'audio', label: '音频工具' },
+      { id: 'research', label: '研究学习' },
+    ];
+
+    let currentCat = 'all';
+    let searchQuery = '';
+    let displayCount = 12;
+
+    /* ── 渲染分类选项卡 ── */
+    function renderTabs() {
+      const tabs = document.getElementById('categoryTabs');
+      tabs.innerHTML = categories.map(cat => `
+        <button class="cat-tab${cat.id === currentCat ? ' active' : ''}" onclick="setCategory('${cat.id}')">
+          ${cat.label}
+        </button>
+      `).join('');
+    }
+
+    /* ── 渲染工具 ── */
+    function renderTools() {
+      const grid = document.getElementById('toolsGrid');
+      let filtered = allTools;
+
+      if (currentCat !== 'all') {
+        filtered = filtered.filter(t => t.cat === currentCat);
+      }
+
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        filtered = filtered.filter(t =>
+          t.name.toLowerCase().includes(q) ||
+          t.desc.toLowerCase().includes(q) ||
+          t.dev.toLowerCase().includes(q)
+        );
+      }
+
+      // 精选卡片
+      const featured = filtered.find(t => t.featured);
+      const regular = filtered.filter(t => !t.featured).slice(0, displayCount);
+
+      let html = '';
+
+      if (featured && (currentCat === 'all' || featured.cat === currentCat) && !searchQuery) {
+        html += `
+          <div class="featured-card" onclick="showToast('正在打开 ${featured.name}…')">
+            <div class="featured-emoji" style="background:${featured.iconBg}">
+              ${featured.icon}
+            </div>
+            <div class="featured-info">
+              <div class="featured-name">${featured.name} <span style="font-size:12px;color:var(--text-muted);font-weight:400">by ${featured.dev}</span></div>
+              <div class="featured-desc">${featured.desc}</div>
+              <div class="featured-tags">
+                ${featured.tags.map(tag => `<span class="tag ${tag.c || ''}">${tag.t}</span>`).join('')}
+              </div>
+            </div>
+            <div class="featured-action">
+              <div class="featured-score">${featured.score}</div>
+              <div class="featured-score-label">用户评分</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (regular.length === 0 && filtered.length === 0) {
+        html += `<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--text-muted);font-size:15px;">
+          <div style="font-size:48px;margin-bottom:12px;">🔍</div>
+          未找到匹配的工具，试试其他关键词
+        </div>`;
+      } else {
+        html += regular.map((tool, i) => `
+          <div class="tool-card" style="animation-delay:${i * .05}s"
+               onclick="showToast('正在打开 ${tool.name}…')">
+            <div class="tool-header">
+              <div class="tool-icon" style="background:${tool.iconBg}">${tool.icon}</div>
+              <div>
+                <div class="tool-name">${tool.name}</div>
+                <div class="tool-dev">${tool.dev}</div>
+              </div>
+            </div>
+            <div class="tool-desc">${tool.desc}</div>
+            <div class="tool-footer">
+              <div class="tool-tags">
+                ${tool.tags.slice(0,2).map(tag => `<span class="tag ${tag.c || ''}">${tag.t}</span>`).join('')}
+              </div>
+              <div>
+                <span class="tool-score">
+                  <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  ${tool.score}
+                </span>
+                <span class="tool-price">${tool.price}</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      grid.innerHTML = html;
+
+      // 更新统计
+      document.getElementById('statTools').textContent = allTools.length + '+';
+    }
+
+    /* ── 分类切换 ── */
+    function setCategory(cat) {
+      currentCat = cat;
+      displayCount = 12;
+      renderTabs();
+      renderTools();
+    }
+
+    /* ── 搜索 ── */
+    function filterTools() {
+      searchQuery = document.getElementById('searchInput').value.trim();
+      displayCount = 999;
+      renderTools();
+    }
+
+    /* ── 加载更多 ── */
+    function loadMore() {
+      displayCount += 12;
+      renderTools();
+      if (displayCount >= allTools.filter(t => currentCat === 'all' || t.cat === currentCat).length) {
+        document.querySelector('.load-more-btn').textContent = '已加载全部工具 ✓';
+        document.querySelector('.load-more-btn').disabled = true;
+        document.querySelector('.load-more-btn').style.opacity = '.5';
+      }
+    }
+
+    /* ── Toast ── */
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    /* ── 初始化 ── */
+    renderTabs();
+    renderTools();
+  </script>
+</body>
+</html>
